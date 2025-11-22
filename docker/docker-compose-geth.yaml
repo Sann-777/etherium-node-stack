@@ -2,7 +2,7 @@ version: "3.8"
 
 networks:
   eth-network:
-    external: true
+    driver: bridge
 
 services:
   geth:
@@ -12,23 +12,19 @@ services:
     command: >
       --sepolia
       --http
-      --http.addr 0.0.0.0
-      --http.vhosts=*
-      --http.api eth,net,web3,txpool,admin,debug,personal
-      --authrpc.addr 0.0.0.0
-      --authrpc.port 8551
-      --authrpc.vhosts=*
-      --authrpc.jwtsecret /jwt/jwtsecret
-      --syncmode snap
+      --http.addr=127.0.0.1
+      --http.api=eth,net,web3
+      --authrpc.addr=0.0.0.0
+      --authrpc.port=8551
+      --authrpc.jwtsecret=/jwt/jwtsecret
+      --syncmode=snap
       --metrics
-      --metrics.addr 0.0.0.0
-      --metrics.port 6060
-      --metrics.expensive
+      --metrics.addr=0.0.0.0
+      --metrics.port=6060
     volumes:
-      - ./data/geth:/root/.ethereum
-      - ./jwt:/jwt
+      - /opt/ethereum/geth:/root/.ethereum
+      - /opt/ethereum/jwt:/jwt
     ports:
-      - "8545:8545"
       - "8551:8551"
       - "6060:6060"
       - "30303:30303"
@@ -53,8 +49,8 @@ services:
       --http-address 0.0.0.0
       --disable-deposit-contract-sync
     volumes:
-      - ./data/lighthouse:/root/.lighthouse
-      - ./jwt:/jwt
+      - /opt/ethereum/lighthouse:/root/.lighthouse
+      - /opt/ethereum/jwt:/jwt
     depends_on:
       - geth
     ports:
