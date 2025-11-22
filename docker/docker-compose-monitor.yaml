@@ -2,17 +2,16 @@ version: "3.8"
 
 networks:
   eth-network:
-    external: true
+    driver: bridge
 
 services:
   prometheus:
     image: prom/prometheus:latest
-    container_name: prometheus
     restart: unless-stopped
+    container_name: prometheus
+    user: "0:0"
     volumes:
-      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
-    command:
-      - --config.file=/etc/prometheus/prometheus.yml
+      - /opt/ethereum/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
     networks:
@@ -20,15 +19,17 @@ services:
 
   grafana:
     image: grafana/grafana:latest
-    container_name: grafana
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    container_name: grafana
     environment:
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=change-this
     volumes:
-      - ./grafana:/var/lib/grafana
+      - /opt/ethereum/monitoring/grafana:/var/lib/grafana
+      - /opt/ethereum/monitoring/datasources:/etc/grafana/provisioning/datasources
+      - /opt/ethereum/monitoring/dashboards:/etc/grafana/provisioning/dashboards
+    ports:
+      - "3000:3000"
     depends_on:
       - prometheus
     networks:
